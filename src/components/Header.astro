@@ -14,7 +14,7 @@ const { base = '' } = Astro.props;
 <header class="site-header">
   <div class="wrap">
     <div class="nav">
-      <a class="logo t" href={base || '#top'} aria-label="Milos Knezevic, home">MK</a>
+      <a class="logo t" href={base || '#top'}>MK<span class="sr-only">, Milos Knezevic, home</span></a>
       <nav class="nav-links" aria-label="Main">
         {nav.map((link) => <a href={base + link.href}>{link.label}</a>)}
       </nav>
