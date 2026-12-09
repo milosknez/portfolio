@@ -1,6 +1,8 @@
 ---
 import { Font } from 'astro:assets';
 import '../styles/global.css';
+import Preloader from '../components/Preloader.astro';
+import PreloaderGate from '../components/PreloaderGate.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -9,6 +11,8 @@ interface Props {
   path?: string;
   noindex?: boolean;
   schema?: Record<string, unknown>;
+  /** Show the load screen on this page (once per browser session). */
+  preloader?: boolean;
 }
 
 const {
@@ -17,6 +21,7 @@ const {
   path = '/',
   noindex = false,
   schema,
+  preloader = false,
 } = Astro.props;
 
 const canonical = new URL(path, site.url).href;
@@ -33,6 +38,8 @@ const ogImage = new URL('/og.jpg', site.url).href;
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="author" content={site.name} />
     <meta name="theme-color" content="#2038E4" />
+
+    {preloader && <PreloaderGate />}
 
     <Font cssVariable="--font-inter-tight" preload />
     <Font cssVariable="--font-inter" preload />
@@ -57,6 +64,7 @@ const ogImage = new URL('/og.jpg', site.url).href;
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
   <body>
+    {preloader && <Preloader />}
     <a class="skip" href="#main">Skip to content</a>
     <slot />
   </body>

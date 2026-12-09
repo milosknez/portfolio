@@ -1,0 +1,18 @@
+---
+// Goes in <head>. Decides before the first paint whether the load screen plays:
+// once per browser session, never for visitors who asked for reduced motion.
+// Without JavaScript the class is never added and the load screen stays hidden.
+---
+
+<script is:inline>
+  (function () {
+    try {
+      if (
+        !sessionStorage.getItem('mk_preloaded') &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        document.documentElement.classList.add('is-preloading', 'is-scroll-locked');
+      }
+    } catch (e) {}
+  })();
+</script>

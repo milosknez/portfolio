@@ -1,0 +1,178 @@
+---
+// Load screen, same as on the previous site: a row of eight pixels fills while a
+// counter runs to 92, waits for the page to finish loading, completes to 100,
+// the pixels flash cobalt and the dark screen wipes up to reveal the hero.
+//
+// It plays once per browser session and is skipped for visitors who asked their
+// system for reduced motion. The page itself renders underneath from the first
+// frame, so search engines and speed metrics still see the real content.
+//
+// The gate that decides whether it plays lives in Base.astro (in <head>), so the
+// decision is made before anything is painted.
+const pixels = Array.from({ length: 8 });
+---
+
+<div class="preloader" data-preloader aria-hidden="true">
+  <div class="preloader-pixels">
+    {pixels.map(() => <span class="preloader-pixel" />)}
+  </div>
+  <div class="preloader-count" data-preloader-count>0</div>
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var screen = document.querySelector('[data-preloader]');
+    if (!screen || !root.classList.contains('is-preloading')) return;
+
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      screen.style.display = 'none';
+      root.classList.remove('is-preloading', 'is-scroll-locked');
+      try {
+        sessionStorage.setItem('mk_preloaded', '1');
+      } catch (e) {}
+    }
+
+    // Whatever happens, the load screen can never trap the page.
+    var failsafe = setTimeout(finish, 10000);
+
+    try {
+      var pixels = screen.querySelectorAll('.preloader-pixel');
+      var count = screen.querySelector('[data-preloader-count]');
+      var loaded = document.readyState === 'complete';
+      if (!loaded) {
+        window.addEventListener('load', function () { loaded = true; }, { once: true });
+      }
+
+      var cubicInOut = function (t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      };
+      var quadOut = function (t) {
+        return 1 - (1 - t) * (1 - t);
+      };
+
+      function render(p) {
+        var lit = Math.floor((p / 100) * pixels.length);
+        for (var i = 0; i < pixels.length; i++) pixels[i].classList.toggle('is-on', i < lit);
+        count.textContent = Math.round(p);
+      }
+
+      function run(from, to, ms, ease, then) {
+        var start = performance.now();
+        function frame(now) {
+          var t = Math.min(1, (now - start) / ms);
+          render(from + (to - from) * ease(t));
+          if (t < 1) requestAnimationFrame(frame);
+          else then();
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function exit() {
+        var step = 45;
+        var flash = 180;
+        for (var i = 0; i < pixels.length; i++) {
+          pixels[i].style.transitionDelay = i * step + 'ms';
+          pixels[i].classList.add('is-cobalt');
+        }
+        var wipeAt = (pixels.length - 1) * step + flash + 120;
+        setTimeout(function () {
+          // scrolling comes back as the wipe starts; the scrollbar space was reserved
+          root.classList.remove('is-scroll-locked');
+          screen.classList.add('is-leaving');
+          setTimeout(function () {
+            clearTimeout(failsafe);
+            finish();
+          }, 720);
+        }, wipeAt);
+      }
+
+      function complete() {
+        run(92, 100, 300, quadOut, exit);
+      }
+
+      run(0, 92, 800, cubicInOut, function () {
+        if (loaded) return complete();
+        // wait for the page to finish loading, but never longer than four seconds
+        var waited = false;
+        var go = function () {
+          if (waited) return;
+          waited = true;
+          complete();
+        };
+        window.addEventListener('load', go, { once: true });
+        setTimeout(go, 4000);
+      });
+    } catch (e) {
+      clearTimeout(failsafe);
+      finish();
+    }
+  })();
+</script>
+
+<style is:global>
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    background: #0f0f0f;
+  }
+
+  html.is-preloading .preloader {
+    display: flex;
+  }
+
+  /* The scrollbar space stays reserved while scrolling is locked, so nothing
+     jumps sideways when the page is released. */
+  html.is-scroll-locked {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+    background: #0f0f0f;
+  }
+
+  .preloader.is-leaving {
+    transform: translateY(-100%);
+    transition: transform 0.7s cubic-bezier(0.83, 0, 0.17, 1);
+  }
+
+  .preloader-pixels {
+    display: flex;
+    gap: 8px;
+  }
+
+  .preloader-pixel {
+    width: 14px;
+    height: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .preloader-pixel.is-on {
+    border-color: #ffffff;
+    background-color: #ffffff;
+  }
+
+  .preloader-pixel.is-cobalt {
+    border-color: #2038e4;
+    background-color: #2038e4;
+    transition:
+      background-color 0.18s ease-out,
+      border-color 0.18s ease-out;
+  }
+
+  .preloader-count {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
