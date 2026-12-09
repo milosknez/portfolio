@@ -46,13 +46,73 @@ export const hero = {
   ],
 };
 
-export const clients = [
-  'DoorLoop',
-  'Perrin Court Capital',
-  'PropTech Partners',
-  'Common Ideas',
-  'barista',
-  'Glizzy',
+export interface Client {
+  /** Used as the image alt text. */
+  name: string;
+  src: string;
+  /** Pixel size of the file, so the browser reserves the right space. */
+  width: number;
+  height: number;
+  href?: string;
+}
+
+// The logo files still live in the old Webflow project and are loaded from there.
+// To host one here instead: put the file in src/assets/clients/, import it at the
+// top of this file and use `src: imported.src` with its real width and height.
+const WEBFLOW_ASSETS = 'https://cdn.prod.website-files.com/5f3d870903f5a850e171923e/';
+
+export const clients: Client[] = [
+  {
+    name: 'DoorLoop',
+    src: `${WEBFLOW_ASSETS}6a4a4bead30e0dd535455422_client-logo-doorloop.png`,
+    width: 128,
+    height: 33,
+    href: 'https://www.doorloop.com',
+  },
+  {
+    name: 'Common Ideas',
+    src: `${WEBFLOW_ASSETS}6a4a4bf6be53daa1c7b52b6a_client-logo-common-ideas.png`,
+    width: 108,
+    height: 46,
+    href: 'https://common-ideas.com',
+  },
+  {
+    name: 'PropTech Partners',
+    src: `${WEBFLOW_ASSETS}6a4a4bf4a4873ec6183fab6b_client-logo-proptech.png`,
+    width: 145,
+    height: 41,
+    href: 'https://proptechpartners.nl',
+  },
+  {
+    name: 'FullFabric',
+    src: `${WEBFLOW_ASSETS}6a4a4be8d0e0f799d7c6e5b2_client-logo-1.png`,
+    width: 143,
+    height: 24,
+  },
+  {
+    name: 'Client logo',
+    src: `${WEBFLOW_ASSETS}6a4a4bec8a1508d3ea1a750e_client-logo-astronaut.png`,
+    width: 91,
+    height: 73,
+  },
+  {
+    name: 'barista',
+    src: `${WEBFLOW_ASSETS}6a4a4bf1041c2a759cd3a9a5_client-logo-barista.png`,
+    width: 106,
+    height: 32,
+  },
+  {
+    name: 'Glizzy',
+    src: `${WEBFLOW_ASSETS}6a4a4bf867feb6e78c2cd31a_client-logo-glizzy.png`,
+    width: 180,
+    height: 69,
+  },
+  {
+    name: 'Perrin Court Capital',
+    src: `${WEBFLOW_ASSETS}6a4a4bfad56fec789164491c_client-logo-wordmark.png`,
+    width: 208,
+    height: 33,
+  },
 ];
 
 export const services = {
