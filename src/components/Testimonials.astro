@@ -1,0 +1,167 @@
+---
+import { testimonials } from '../data/site';
+
+const { main, more } = testimonials;
+---
+
+<section class="quotes" id="testimonials" aria-labelledby="quotes-title">
+  <h2 class="sr-only" id="quotes-title">What clients say</h2>
+  <div class="wrap layout">
+    <figure class="main">
+      <span class="t mark" aria-hidden="true">“</span>
+      <div class="main-body">
+        <blockquote>
+          {main.lead}{' '}<span class="rest">{main.rest}</span>
+        </blockquote>
+        <figcaption>
+          <span class="avatar" aria-hidden="true">{main.initials}</span>
+          <span>
+            <span class="name">{main.name}</span>
+            <span class="company">{main.company}</span>
+          </span>
+        </figcaption>
+      </div>
+    </figure>
+
+    <div class="more">
+      {
+        more.map((quote) => (
+          <figure class="small">
+            <blockquote>“{quote.text}”</blockquote>
+            <figcaption>
+              <span class="who">{quote.name}</span>, {quote.company}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .quotes {
+    padding-block: var(--band);
+    background: var(--blue-50);
+  }
+
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px 64px;
+  }
+
+  .main {
+    flex: 1.4 1 520px;
+    min-width: 0;
+    display: flex;
+    gap: 24px;
+  }
+
+  .mark {
+    font-size: 96px;
+    line-height: 0.8;
+    color: var(--blue);
+  }
+
+  .main-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .main blockquote {
+    font-size: clamp(19px, 1.8vw, 26px);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .rest {
+    color: #5a5a5a;
+  }
+
+  .main figcaption {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 40px;
+  }
+
+  .avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--blue-200);
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .name {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .company {
+    display: block;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  .more {
+    flex: 1 1 340px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .small {
+    padding-block: 20px;
+    border-top: 1px solid var(--blue-200);
+  }
+
+  .small:last-child {
+    border-bottom: 1px solid var(--blue-200);
+  }
+
+  .small blockquote {
+    line-height: 1.5;
+  }
+
+  .small figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  .who {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .layout {
+      gap: 40px;
+    }
+
+    .main {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .mark {
+      height: 44px;
+      font-size: 72px;
+      line-height: 1;
+    }
+
+    .main figcaption {
+      margin-top: 28px;
+    }
+  }
+</style>

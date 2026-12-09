@@ -1,0 +1,161 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
+import { hero } from '../data/site';
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap hero-body">
+    <h1 class="t" id="hero-title">
+      {
+        hero.words.map((word, i) => (
+          <>
+            <span class:list={['word', { accent: i === hero.words.length - 1 }]}>{word}</span>{' '}
+          </>
+        ))
+      }
+    </h1>
+    <p class="hero-sub">{hero.sub}</p>
+    <div class="hero-cta">
+      <a class="btn btn-white btn-lg btn-avatar" href="#contact">
+        <Image src={avatar} alt="" width={40} height={40} densities={[1, 2, 3]} loading="eager" />
+        {hero.primary}
+      </a>
+      <a class="btn btn-ghost btn-lg" href="#work">{hero.secondary}</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <ul class="stats">
+      {
+        hero.stats.map((stat) => (
+          <li>
+            <p class="t stat-value">{stat.value}</p>
+            <p class="stat-label">{stat.label}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --focus: var(--white);
+    display: flex;
+    flex-direction: column;
+    min-height: clamp(640px, 100svh, 920px);
+    /* room for the navigation that sits on top of this section */
+    padding-top: 76px;
+    color: var(--white);
+    background-color: var(--blue);
+    background-image:
+      repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 180px),
+      repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 180px);
+  }
+
+  .hero-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-block: 40px;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: clamp(52px, max(9.2vw, min(16.4vw, 64px)), 132px);
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+
+  .accent {
+    color: var(--blue-200);
+  }
+
+  .hero-sub {
+    max-width: 560px;
+    margin-top: 28px;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .btn-avatar {
+    gap: 10px;
+    padding: 0 22px 0 6px;
+  }
+
+  .btn-avatar :global(img) {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin: 0 0 48px;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--on-blue-line);
+    list-style: none;
+  }
+
+  .stat-value {
+    font-size: clamp(30px, 7.6vw, 40px);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .stat-label {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--blue-100);
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      padding-top: 64px;
+    }
+
+    .stats {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px 16px;
+      margin-bottom: 32px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .word {
+      display: block;
+    }
+
+    .hero-sub {
+      margin-top: 24px;
+      font-size: 17px;
+    }
+  }
+
+  /* stacked buttons share one width on phones */
+  @media (max-width: 480px) {
+    .hero-cta {
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero-cta .btn {
+      width: min(100%, 280px);
+    }
+  }
+</style>

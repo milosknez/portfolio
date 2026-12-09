@@ -1,0 +1,20 @@
+{
+  "name": "milosknezevic-dev",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal site of Milos Knezevic, Webflow developer. Static Astro site served by Cloudflare.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6"
+  }
+}

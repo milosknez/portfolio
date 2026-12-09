@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Page not found · Milos Knezevic" description="This page does not exist." path="/404" noindex>
+  <Header base="/" />
+  <main class="missing" id="main">
+    <div class="wrap">
+      <p class="cap code">Error 404</p>
+      <h1 class="t">This page doesn’t exist.</h1>
+      <p class="text">The link may be old, or the page has moved.</p>
+      <a class="btn btn-white btn-lg" href="/">Back to the homepage <Icon name="right" /></a>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .missing {
+    --focus: var(--white);
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: 140px 80px;
+    color: var(--white);
+    background-color: var(--blue);
+    background-image:
+      repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 180px),
+      repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 180px);
+  }
+
+  .code {
+    color: var(--blue-100);
+  }
+
+  h1 {
+    max-width: 900px;
+    margin-top: 20px;
+    font-size: clamp(44px, 7.2vw, 104px);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .text {
+    margin: 24px 0 32px;
+    font-size: 18px;
+  }
+</style>

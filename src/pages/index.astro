@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Clients from '../components/Clients.astro';
+import Services from '../components/Services.astro';
+import Work from '../components/Work.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Process from '../components/Process.astro';
+import About from '../components/About.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import { site, services, faq } from '../data/site';
+
+// Structured data: tells search engines and AI assistants who this is,
+// what the services are and how to answer the common questions.
+const home = `${site.url}/`;
+const id = (hash: string) => `${home}#${hash}`;
+const address = { '@type': 'PostalAddress', addressLocality: 'Belgrade', addressCountry: 'RS' };
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': id('website'),
+      url: home,
+      name: site.name,
+      inLanguage: 'en',
+      publisher: { '@id': id('person') },
+    },
+    {
+      '@type': 'Person',
+      '@id': id('person'),
+      name: site.name,
+      alternateName: site.nameNative,
+      url: home,
+      image: `${home}milos-knezevic.jpg`,
+      jobTitle: 'Senior Webflow Developer',
+      description: site.description,
+      email: `mailto:${site.email}`,
+      address,
+      knowsAbout: [
+        'Webflow',
+        'Webflow CMS',
+        'Figma to Webflow',
+        'Website automation',
+        'Make',
+        'Zapier',
+        'DocuSign',
+        'Stripe',
+        'Memberstack',
+        'Client-First',
+        'Lumos',
+      ],
+      sameAs: Object.values(site.links),
+    },
+    {
+      '@type': 'ProfessionalService',
+      '@id': id('service'),
+      name: `${site.name}, Webflow development`,
+      url: home,
+      image: `${home}og.jpg`,
+      description: site.description,
+      founder: { '@id': id('person') },
+      email: `mailto:${site.email}`,
+      address,
+      areaServed: ['United Kingdom', 'European Union', 'United States'],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Services',
+        itemListElement: services.items.map((item) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: item.title, description: item.text },
+        })),
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': id('faq'),
+      mainEntity: faq.items.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ],
+};
+---
+
+<Base schema={schema}>
+  <Header />
+  <main id="main">
+    <Hero />
+    <Clients />
+    <Services />
+    <Work />
+    <Testimonials />
+    <Process />
+    <About />
+    <Faq />
+    <Contact />
+  </main>
+  <Footer />
+</Base>

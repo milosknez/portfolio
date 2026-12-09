@@ -1,0 +1,110 @@
+---
+import Icon from './Icon.astro';
+import { process } from '../data/site';
+
+const number = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<section class="process" id="process" aria-labelledby="process-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="t big" id="process-title">{process.title}</h2>
+      <p class="sec-note">{process.note}</p>
+    </div>
+
+    <ol class="steps">
+      {
+        process.steps.map((step, i) => (
+          <li class="step">
+            <div class="step-top">
+              <span class="cap num">{number(i)}</span>
+              <span class="time">{step.time}</span>
+            </div>
+            <h3 class="t">{step.title}</h3>
+            <p class="text">{step.text}</p>
+            <p class="output">
+              <Icon name="right" />
+              <span>{step.output}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process {
+    padding-block: var(--section);
+  }
+
+  .steps {
+    display: grid;
+    gap: 40px 32px;
+    margin: var(--head-gap) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 560px) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 40px clamp(20px, 2.2vw, 32px);
+    }
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .step-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .num {
+    color: var(--blue);
+  }
+
+  .time {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  h3 {
+    margin-top: 16px;
+    font-size: clamp(22px, 1.9vw, 28px);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .text {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* margin-top:auto lines the outcomes up across the four columns */
+  .output {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--blue);
+  }
+</style>

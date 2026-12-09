@@ -1,0 +1,122 @@
+---
+import { site, footer } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="cap label">{footer.label}</p>
+    <a class="t mail" href={`mailto:${site.email}`}>{site.email}</a>
+
+    <div class="row">
+      <span>{footer.line}</span>
+      <ul class="links">
+        {
+          footer.links.map((link) => (
+            <li>
+              <a href={link.href} target="_blank" rel="noopener">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="fine">
+      <span>© {year} {site.name}</span>
+      <span>{footer.fine}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    --focus: var(--white);
+    padding: 80px 0 40px;
+    background: #000000;
+    color: var(--white);
+  }
+
+  .label {
+    color: #9b9b9b;
+    letter-spacing: 0.3em;
+  }
+
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 12px;
+    font-size: clamp(24px, 6.2vw, 64px);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color 0.25s;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 32px;
+    margin-top: 80px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 14px;
+    color: #9b9b9b;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    /* wider tap area without moving the text */
+    margin-inline: -12px;
+    padding-inline: 12px;
+    text-underline-offset: 3px;
+    transition: color 0.25s;
+  }
+
+  .fine {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #8a8a8a;
+  }
+
+  @media (hover: hover) {
+    .mail:hover {
+      color: var(--blue-200);
+    }
+
+    .links a:hover {
+      color: var(--white);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .footer {
+      padding: 64px 0 32px;
+    }
+
+    .row {
+      margin-top: 56px;
+    }
+  }
+</style>

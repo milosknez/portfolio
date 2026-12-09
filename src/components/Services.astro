@@ -1,0 +1,183 @@
+---
+import Icon from './Icon.astro';
+import { services } from '../data/site';
+
+const number = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<section class="services" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="t big" id="services-title">{services.title}</h2>
+      <p class="sec-note">{services.note[0]}<br />{services.note[1]}</p>
+    </div>
+
+    <div class="grid">
+      {
+        services.items.map((item, i) => (
+          <div class="service">
+            <p class="cap num">{number(i)}</p>
+            <h3 class="t">{item.title}</h3>
+            <p class="text">{item.text}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="flow">
+      <p class="cap flow-label">{services.flowLabel}</p>
+      <ol>
+        {
+          services.flow.map((step, i) => (
+            <li>
+              <span class="chip" style={`--n:${i}`}>
+                {step}
+              </span>
+              {i < services.flow.length - 1 && <Icon name="right" />}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .services {
+    padding-block: var(--section);
+  }
+
+  /* Phones: stacked. Tablets: title left, text right. Desktop: three columns. */
+  .grid {
+    display: grid;
+    margin-top: var(--head-gap);
+  }
+
+  .service {
+    padding-block: 24px 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (min-width: 640px) and (max-width: 999px) {
+    .service {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      grid-template-areas:
+        'num num'
+        'title text';
+      gap: 14px 32px;
+    }
+
+    .service .num {
+      grid-area: num;
+    }
+
+    .service h3 {
+      grid-area: title;
+      margin-top: 0;
+    }
+
+    .service .text {
+      grid-area: text;
+      margin-top: 2px;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 40px clamp(28px, 3.3vw, 48px);
+    }
+
+    .service {
+      padding-bottom: 0;
+    }
+  }
+
+  .num {
+    color: var(--blue);
+  }
+
+  h3 {
+    margin-top: 16px;
+    font-size: clamp(22px, 1.9vw, 28px);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .text {
+    margin-top: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .flow-label {
+    color: var(--muted);
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  /* One chip lights up at a time, left to right, so the row reads as a sequence. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--blue-200);
+    border-radius: 999px;
+    background: var(--blue-50);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    animation: flow 7.5s infinite;
+    animation-delay: calc(var(--n) * 1.5s);
+  }
+
+  @keyframes flow {
+    0%,
+    16% {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(32, 56, 228, 0.12);
+    }
+
+    22%,
+    100% {
+      border-color: var(--blue-200);
+      box-shadow: 0 0 0 0 rgba(32, 56, 228, 0);
+    }
+  }
+
+  /* below desktop the last service already ends with its own spacing */
+  @media (max-width: 999px) {
+    .flow {
+      margin-top: 0;
+      padding-top: 28px;
+    }
+  }
+</style>

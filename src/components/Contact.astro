@@ -1,0 +1,249 @@
+---
+import Icon from './Icon.astro';
+import { site, contact } from '../data/site';
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap layout">
+    <div class="text">
+      <h2 class="t" id="contact-title">{contact.title}</h2>
+      <p class="sub">{contact.sub}</p>
+      <h3 class="cap fit-label">{contact.fitLabel}</h3>
+      <ul class="fit">
+        {contact.fit.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+
+    <div class="booking">
+      <div class="cal" data-cal={site.calLink}>
+        <div class="cal-fallback">
+          <p class="t cal-title">{contact.calTitle}</p>
+          <p class="cal-text">{contact.calText}</p>
+          <a class="btn btn-blue btn-lg" href={site.calUrl} target="_blank" rel="noopener">
+            {contact.calButton} <Icon name="out" />
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
+        </div>
+        <div class="cal-frame" id="cal-inline"></div>
+      </div>
+      <p class="cal-alt">
+        Calendar not loading?{' '}
+        <a href={site.calUrl} target="_blank" rel="noopener">Open the booking page</a>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!--
+  cal.com inline calendar. It loads only when the visitor gets close to this
+  section, so it never slows down the first screen. The embed code is the one
+  cal.com generates; only the event, the colors and the lazy loading are ours.
+-->
+<script is:inline>
+  (function () {
+    var box = document.querySelector('[data-cal]');
+    if (!box || !('IntersectionObserver' in window)) return;
+
+    function load() {
+      (function (C, A, L) {
+        var p = function (a, ar) {
+          a.q.push(ar);
+        };
+        var d = C.document;
+        C.Cal =
+          C.Cal ||
+          function () {
+            var cal = C.Cal;
+            var ar = arguments;
+            if (!cal.loaded) {
+              cal.ns = {};
+              cal.q = cal.q || [];
+              d.head.appendChild(d.createElement('script')).src = A;
+              cal.loaded = true;
+            }
+            if (ar[0] === L) {
+              var api = function () {
+                p(api, arguments);
+              };
+              var namespace = ar[1];
+              api.q = api.q || [];
+              if (typeof namespace === 'string') {
+                cal.ns[namespace] = cal.ns[namespace] || api;
+                p(cal.ns[namespace], ar);
+                p(cal, ['initNamespace', namespace]);
+              } else p(cal, ar);
+              return;
+            }
+            p(cal, ar);
+          };
+      })(window, 'https://app.cal.com/embed/embed.js', 'init');
+
+      var Cal = window.Cal;
+      Cal('init', '15min', { origin: 'https://app.cal.com' });
+      Cal.ns['15min']('inline', {
+        elementOrSelector: '#cal-inline',
+        config: { layout: 'month_view', useSlotsViewOnSmallScreen: 'true', theme: 'light' },
+        calLink: box.getAttribute('data-cal'),
+      });
+      Cal.ns['15min']('ui', {
+        theme: 'light',
+        cssVarsPerTheme: { light: { 'cal-brand': '#2038E4' }, dark: { 'cal-brand': '#2038E4' } },
+        hideEventTypeDetails: false,
+        layout: 'month_view',
+      });
+
+      // Swap the placeholder for the calendar once cal.com has put its frame in.
+      var frame = document.getElementById('cal-inline');
+      var seen = new MutationObserver(function () {
+        if (frame.querySelector('iframe')) {
+          box.classList.add('has-frame');
+          seen.disconnect();
+        }
+      });
+      seen.observe(frame, { childList: true, subtree: true });
+    }
+
+    var io = new IntersectionObserver(
+      function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            io.disconnect();
+            load();
+            return;
+          }
+        }
+      },
+      { rootMargin: '900px 0px' }
+    );
+    io.observe(box);
+  })();
+</script>
+
+<style>
+  .contact {
+    --focus: var(--white);
+    padding-block: var(--band);
+    color: var(--white);
+    background-color: var(--blue);
+    background-image: repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 180px);
+  }
+
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 48px;
+  }
+
+  .text {
+    flex: 1 1 400px;
+    min-width: 0;
+  }
+
+  h2 {
+    font-size: clamp(52px, 6.7vw, 96px);
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  .sub {
+    max-width: 440px;
+    margin-top: 24px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .fit-label {
+    margin: 40px 0 12px;
+    color: var(--blue-100);
+  }
+
+  .fit {
+    max-width: 440px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fit li {
+    padding-block: 12px;
+    border-top: 1px solid var(--on-blue-line);
+  }
+
+  .fit li:last-child {
+    border-bottom: 1px solid var(--on-blue-line);
+  }
+
+  .booking {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+
+  .cal {
+    --focus: var(--ink);
+    position: relative;
+    min-height: 640px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .cal-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .cal.has-frame .cal-fallback {
+    display: none;
+  }
+
+  .cal-title {
+    font-size: clamp(24px, 2.4vw, 32px);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .cal-text {
+    max-width: 320px;
+    margin-bottom: 12px;
+    color: var(--muted);
+  }
+
+  .cal-frame {
+    position: relative;
+    width: 100%;
+    overflow: auto;
+  }
+
+  .cal-alt {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--blue-100);
+  }
+
+  .cal-alt a {
+    display: inline-block;
+    padding-block: 12px;
+    color: var(--white);
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 640px) {
+    .sub {
+      font-size: 17px;
+    }
+
+    .cal {
+      min-height: 520px;
+      border-radius: 16px;
+    }
+  }
+</style>

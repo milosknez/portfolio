@@ -1,0 +1,221 @@
+---
+import { Picture } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
+import { about } from '../data/site';
+---
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <h2 class="t big" id="about-title">{about.title}</h2>
+
+    <div class="layout">
+      <div class="text">
+        <p class="lead">{about.lead} <span>{about.leadAccent}</span></p>
+        <ul class="facts">
+          {
+            about.facts.map((fact) => (
+              <li>
+                <p class="t fact-value">{fact.value}</p>
+                <p class="fact-label">{fact.label}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="photo">
+        <Picture
+          src={portrait}
+          alt={about.portraitAlt}
+          formats={['avif', 'webp']}
+          widths={[360, 480, 640, 800]}
+          sizes="(min-width: 640px) 480px, 90vw"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+
+    <h3 class="cap exp-label">{about.experienceLabel}</h3>
+    <ul class="exp">
+      {
+        about.experience.map((job) => (
+          <li>
+            <span class="years">{job.years}</span>
+            <span class="company">{job.company}</span>
+            <span class="role">{job.role}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-block: var(--section);
+    background: var(--blue-50);
+  }
+
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 48px;
+    margin-top: var(--head-gap);
+  }
+
+  .text {
+    flex: 1 1 420px;
+    min-width: 0;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+  }
+
+  .lead {
+    font-size: clamp(24px, 2.8vw, 40px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .lead span {
+    color: var(--blue);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts li {
+    padding-top: 16px;
+    border-top: 1px solid var(--blue-200);
+  }
+
+  .fact-value {
+    font-size: clamp(20px, 2vw, 26px);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .fact-label {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+
+  .photo {
+    flex: 0 1 480px;
+    min-width: 0;
+  }
+
+  .photo :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 480 / 520;
+    object-fit: cover;
+    border-radius: 20px;
+    background: #0a1440;
+  }
+
+  .exp-label {
+    margin-top: var(--head-gap);
+    color: var(--blue);
+  }
+
+  .exp {
+    display: grid;
+    gap: 24px 32px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 480px) {
+    .exp {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .exp {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px clamp(20px, 2.2vw, 32px);
+    }
+  }
+
+  /* text and portrait side by side as soon as there is room for both */
+  @media (min-width: 860px) {
+    .layout {
+      flex-wrap: nowrap;
+    }
+
+    .text {
+      flex: 1 1 0;
+    }
+
+    .photo {
+      flex: 0 1 44%;
+      max-width: 480px;
+    }
+  }
+
+  .exp li {
+    padding-top: 16px;
+    border-top: 1px solid var(--blue-200);
+  }
+
+  .years {
+    display: block;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  .company {
+    display: block;
+    margin-top: 6px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .role {
+    display: block;
+    margin-top: 2px;
+    font-size: 15px;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 480px) {
+    .text {
+      gap: 36px;
+    }
+
+    .facts {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .facts li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .fact-label {
+      margin-top: 0;
+      text-align: right;
+    }
+
+    .photo :global(img) {
+      border-radius: 16px;
+    }
+  }
+</style>
