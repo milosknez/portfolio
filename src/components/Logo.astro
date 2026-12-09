@@ -1,0 +1,28 @@
+---
+// The MK mark. It takes the text color of whatever it sits in.
+// The drawing is a 10 x 5 grid of squares, so it stays sharp at widths that are
+// a multiple of 10 (50px, 60px, 70px...).
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  class:list={['mark', className]}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 76 38"
+  fill="none"
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path
+    d="M7.59961 38H0V0H7.59961V38ZM38 38H30.4004V0H38V38ZM22.7998 22.7998H15.2002V15.2002H22.7998V22.7998ZM15.2002 15.2002H7.60059V7.59961H15.2002V15.2002ZM30.3994 15.2002H22.7998V7.59961H30.3994V15.2002Z"
+    fill="currentColor"></path>
+  <path
+    d="M53.2002 38H45.5996V0H53.2002V15.2002H60.7998V22.7998H53.2002V38ZM68.3994 30.4004H60.7998V22.7998H68.3994V30.4004ZM68.3994 15.2002H60.7998V7.59961H68.3994V15.2002ZM76 7.59961H68.4004V0H76V7.59961Z"
+    fill="currentColor"></path>
+  <rect x="68.3999" y="30.4" width="7.6" height="7.6" fill="currentColor" fill-opacity="0.55"></rect>
+</svg>
