@@ -1,0 +1,282 @@
+---
+// The screen a visitor sees on a case study that is not public yet.
+// With the right password the encrypted page in /locked/<slug>.bin is decrypted
+// here, in the browser, and takes the place of this screen.
+import Icon from './Icon.astro';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<section class="locked" aria-labelledby="locked-title" data-locked={slug}>
+  <div class="wrap">
+    <p class="cap crumb"><a href="/#work">Work</a><span aria-hidden="true">/</span><span>Case study</span></p>
+    <h1 class="t" id="locked-title">This case study <span>isn’t public yet.</span></h1>
+    <p class="text">
+      If I sent you a password, enter it here. If not, I’m happy to walk you through the project on a call.
+    </p>
+
+    <form class="form" novalidate>
+      <label class="cap" for="case-password">Password</label>
+      <div class="row">
+        <input
+          id="case-password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          autocapitalize="characters"
+          spellcheck="false"
+          required
+        />
+        <button class="btn btn-blue btn-lg" type="submit">Unlock</button>
+      </div>
+      <p class="error" role="alert" hidden></p>
+      <noscript><p class="error">This page needs JavaScript to unlock.</p></noscript>
+    </form>
+
+    <div class="links">
+      <a class="btn btn-line btn-lg" href="/#contact">Book a 15-min call</a>
+      <a class="back" href="/#work">Back to selected work <Icon name="right" /></a>
+    </div>
+  </div>
+</section>
+
+<script>
+  // File layout (see scripts/lock.mjs): "MKC1" | iterations | salt | iv | AES-256-GCM data.
+  const STORE = 'case-password';
+  const section = document.querySelector<HTMLElement>('[data-locked]');
+  const form = section?.querySelector<HTMLFormElement>('form');
+  const input = section?.querySelector<HTMLInputElement>('input');
+  const button = section?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const error = section?.querySelector<HTMLElement>('.error');
+  const main = document.getElementById('main');
+
+  const normalise = (password: string) => password.replace(/\s+/g, '').toUpperCase();
+
+  // sessionStorage can be blocked. The page still works, it just asks again.
+  const remembered = () => {
+    try {
+      return sessionStorage.getItem(STORE);
+    } catch {
+      return null;
+    }
+  };
+  const remember = (password: string | null) => {
+    try {
+      if (password) sessionStorage.setItem(STORE, password);
+      else sessionStorage.removeItem(STORE);
+    } catch {
+      /* nothing to do */
+    }
+  };
+
+  let file: Promise<Uint8Array> | undefined;
+  const load = (slug: string) =>
+    (file ??= fetch(`/locked/${slug}.bin`).then(async (response) => {
+      if (!response.ok) throw new Error('missing');
+      return new Uint8Array(await response.arrayBuffer());
+    }));
+
+  async function decrypt(bytes: Uint8Array, password: string) {
+    const iterations = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4);
+    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(normalise(password)), 'PBKDF2', false, [
+      'deriveKey',
+    ]);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: bytes.subarray(8, 24), iterations },
+      material,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt'],
+    );
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(24, 36) }, key, bytes.subarray(36));
+    return JSON.parse(new TextDecoder().decode(plain)) as { title: string; html: string };
+  }
+
+  const say = (message: string) => {
+    if (!error) return;
+    error.textContent = message;
+    error.hidden = !message;
+  };
+
+  async function unlock(password: string, quiet: boolean) {
+    if (!section || !main || !button) return;
+    const slug = section.dataset.locked ?? '';
+    button.disabled = true;
+    button.textContent = 'Unlocking…';
+    say('');
+
+    let bytes: Uint8Array;
+    try {
+      bytes = await load(slug);
+    } catch {
+      file = undefined;
+      button.disabled = false;
+      button.textContent = 'Unlock';
+      say('The page could not be loaded. Check your connection and try again.');
+      return;
+    }
+
+    try {
+      const page = await decrypt(bytes, password);
+      remember(normalise(password));
+      main.innerHTML = page.html;
+      document.title = page.title;
+      window.scrollTo(0, 0);
+      const title = main.querySelector<HTMLElement>('h1');
+      if (title) {
+        // focus moves to the new title for screen readers, without a ring around a heading
+        title.tabIndex = -1;
+        title.style.outline = 'none';
+        title.focus({ preventScroll: true });
+      }
+    } catch {
+      remember(null);
+      button.disabled = false;
+      button.textContent = 'Unlock';
+      if (!quiet) {
+        say('That password didn’t work. Check it and try again.');
+        input?.select();
+      }
+    }
+  }
+
+  if (section && form && input) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!input.value.trim()) {
+        say('Enter the password first.');
+        input.focus();
+        return;
+      }
+      void unlock(input.value, false);
+    });
+
+    // Already unlocked in this tab: open the next case study without asking again.
+    const saved = remembered();
+    if (saved && 'subtle' in crypto) void unlock(saved, true);
+  }
+</script>
+
+<style>
+  .locked {
+    display: flex;
+    align-items: center;
+    min-height: min(100svh, 860px);
+    padding-block: 150px 96px;
+  }
+
+  .crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+    color: var(--ink-2);
+  }
+
+  .crumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  h1 {
+    max-width: 900px;
+    margin-top: 12px;
+    font-size: clamp(44px, 7.2vw, 104px);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  h1 span {
+    color: var(--blue);
+  }
+
+  .text {
+    max-width: 520px;
+    margin-top: 28px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .form {
+    max-width: 520px;
+    margin-top: 40px;
+  }
+
+  .form label {
+    display: block;
+    color: var(--muted);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  input {
+    flex: 1 1 220px;
+    min-width: 0;
+    height: 52px;
+    padding: 0 20px;
+    border: 1px solid #b9b9b9;
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+  }
+
+  input:focus-visible {
+    border-color: var(--blue);
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  button[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .error {
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #b3261e;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 500;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 860px) {
+    .locked {
+      padding-block: 120px 72px;
+    }
+  }
+</style>

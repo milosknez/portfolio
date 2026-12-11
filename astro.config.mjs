@@ -1,6 +1,14 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { existsSync } from 'node:fs';
+
+// A case study is listed in the sitemap only once it is public (src/cases/<slug>.json exists).
+/** @param {string} url */
+const isPublicPage = (url) => {
+  const match = new URL(url).pathname.match(/^\/work\/([^/]+)\/?$/);
+  return !match || existsSync(new URL(`./src/cases/${match[1]}.json`, import.meta.url));
+};
 
 // Characters covered by the "latin" font files in src/assets/fonts.
 const LATIN = [
@@ -19,7 +27,7 @@ const latinVariant = (file) => ({
 
 export default defineConfig({
   site: 'https://milosknezevic.dev',
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: isPublicPage })],
   build: {
     // One page, small stylesheet: inline it and save a render-blocking request.
     inlineStylesheets: 'always',

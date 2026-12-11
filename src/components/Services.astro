@@ -1,8 +1,7 @@
 ---
+import Glyph from './Glyph.astro';
 import Icon from './Icon.astro';
 import { services } from '../data/site';
-
-const number = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
 <section class="services" id="services" aria-labelledby="services-title">
@@ -12,33 +11,24 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
       <p class="sec-note">{services.note[0]}<br />{services.note[1]}</p>
     </div>
 
-    <div class="grid">
+    <ul class="grid">
       {
-        services.items.map((item, i) => (
-          <div class="service">
-            <p class="cap num">{number(i)}</p>
+        services.items.map((item) => (
+          <li class="service">
+            <span class="mark">
+              <Glyph name={item.icon} />
+            </span>
             <h3 class="t">{item.title}</h3>
             <p class="text">{item.text}</p>
-          </div>
+            <a class="example" href={item.example.href}>
+              <Icon name="right" />
+              <span>Example: {item.example.label}</span>
+              <span class="sr-only">, for {item.title}</span>
+            </a>
+          </li>
         ))
       }
-    </div>
-
-    <div class="flow">
-      <p class="cap flow-label">{services.flowLabel}</p>
-      <ol>
-        {
-          services.flow.map((step, i) => (
-            <li>
-              <span class="chip" style={`--n:${i}`}>
-                {step}
-              </span>
-              {i < services.flow.length - 1 && <Icon name="right" />}
-            </li>
-          ))
-        }
-      </ol>
-    </div>
+    </ul>
   </div>
 </section>
 
@@ -47,54 +37,38 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
     padding-block: var(--section);
   }
 
-  /* Phones: stacked. Tablets: title left, text right. Desktop: three columns. */
+  /* Phones: one column. Tablets: two. Desktop: three. */
   .grid {
     display: grid;
-    margin-top: var(--head-gap);
+    gap: 0 clamp(28px, 3.3vw, 48px);
+    margin: var(--head-gap) 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .service {
-    padding-block: 24px 32px;
-    border-top: 1px solid var(--line);
-  }
-
-  @media (min-width: 640px) and (max-width: 999px) {
-    .service {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-      grid-template-areas:
-        'num num'
-        'title text';
-      gap: 14px 32px;
-    }
-
-    .service .num {
-      grid-area: num;
-    }
-
-    .service h3 {
-      grid-area: title;
-      margin-top: 0;
-    }
-
-    .service .text {
-      grid-area: text;
-      margin-top: 2px;
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 16px;
     }
   }
 
   @media (min-width: 1000px) {
     .grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 40px clamp(28px, 3.3vw, 48px);
-    }
-
-    .service {
-      padding-bottom: 0;
+      row-gap: 40px;
     }
   }
 
-  .num {
+  .service {
+    display: flex;
+    flex-direction: column;
+    padding-block: 24px 28px;
+    border-top: 1px solid var(--line);
+  }
+
+  .mark {
+    display: flex;
     color: var(--blue);
   }
 
@@ -111,73 +85,39 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
     color: var(--muted);
   }
 
-  .flow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px 24px;
-    margin-top: 56px;
-    padding-top: 32px;
-    border-top: 1px solid var(--line);
-  }
-
-  .flow-label {
-    color: var(--muted);
-  }
-
-  ol {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--muted);
-  }
-
-  /* One chip lights up at a time, left to right, so the row reads as a sequence. */
-  .chip {
+  /* margin-top:auto lines the examples up across a row */
+  .example {
     display: inline-flex;
     align-items: center;
-    height: 40px;
-    padding: 0 16px;
-    border: 1px solid var(--blue-200);
-    border-radius: 999px;
-    background: var(--blue-50);
-    color: var(--ink);
-    font-size: 14px;
+    gap: 8px;
+    align-self: flex-start;
+    min-height: 44px;
+    margin-top: auto;
+    padding-top: 12px;
+    font-size: 15px;
     font-weight: 500;
-    white-space: nowrap;
-    animation: flow 7.5s infinite;
-    animation-delay: calc(var(--n) * 1.5s);
+    color: var(--blue);
+    text-decoration: none;
   }
 
-  @keyframes flow {
-    0%,
-    16% {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 4px rgba(32, 56, 228, 0.12);
+  .example :global(.icon) {
+    transition: transform 0.45s var(--settle);
+  }
+
+  @media (hover: hover) {
+    .example:hover span {
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
-    22%,
-    100% {
-      border-color: var(--blue-200);
-      box-shadow: 0 0 0 0 rgba(32, 56, 228, 0);
+    .example:hover :global(.icon) {
+      transform: translateX(3px);
     }
   }
 
-  /* below desktop the last service already ends with its own spacing */
-  @media (max-width: 999px) {
-    .flow {
-      margin-top: 0;
-      padding-top: 28px;
+  @media (min-width: 1000px) {
+    .service {
+      padding-bottom: 0;
     }
   }
 </style>

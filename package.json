@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "case:open": "node scripts/lock.mjs open"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

@@ -1,0 +1,29 @@
+---
+// One page per case study. A public one is printed as normal HTML. A locked one
+// shows the password form, and its content is decrypted in the visitor's browser.
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import LockedCase from '../../components/LockedCase.astro';
+import { cases, openCases } from '../../data/cases';
+
+export function getStaticPaths() {
+  return cases.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const page = openCases.get(slug);
+---
+
+<Base
+  title={page ? page.title : 'Case study · Milos Knezevic'}
+  description={page ? `${page.title.split(',')[0]}: what the project was and what I built.` : 'This case study is not public yet.'}
+  path={`/work/${slug}/`}
+  noindex={!page}
+>
+  <Header base="/" tone="light" />
+  <main id="main">
+    {page ? <Fragment set:html={page.html} /> : <LockedCase slug={slug} />}
+  </main>
+  <Footer />
+</Base>

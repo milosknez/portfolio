@@ -254,6 +254,13 @@ a {
   color: var(--white);
 }
 
+/* outline button for white and tinted backgrounds */
+.btn-line {
+  border-color: rgba(15, 15, 15, 0.24);
+  background: transparent;
+  color: var(--ink);
+}
+
 @media (hover: hover) {
   .btn-white:hover {
     background: var(--blue-100);
@@ -270,6 +277,11 @@ a {
 
   .btn-blue:hover {
     background: var(--ink);
+  }
+
+  .btn-line:hover {
+    background: rgba(15, 15, 15, 0.06);
+    border-color: rgba(15, 15, 15, 0.4);
   }
 
   .btn:hover .icon-right {

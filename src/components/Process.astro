@@ -1,23 +1,24 @@
 ---
+import Glyph from './Glyph.astro';
 import Icon from './Icon.astro';
 import { process } from '../data/site';
-
-const number = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
 <section class="process" id="process" aria-labelledby="process-title">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head process-head">
       <h2 class="t big" id="process-title">{process.title}</h2>
       <p class="sec-note">{process.note}</p>
     </div>
 
     <ol class="steps">
       {
-        process.steps.map((step, i) => (
+        process.steps.map((step) => (
           <li class="step">
             <div class="step-top">
-              <span class="cap num">{number(i)}</span>
+              <span class="mark">
+                <Glyph name={step.icon} />
+              </span>
               <span class="time">{step.time}</span>
             </div>
             <h3 class="t">{step.title}</h3>
@@ -35,7 +36,13 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
 
 <style>
   .process {
-    padding-block: var(--section);
+    padding-bottom: var(--section);
+  }
+
+  /* Services sit right above on the same white, so a line separates the two. */
+  .process-head {
+    padding-top: var(--section);
+    border-top: 1px solid var(--line);
   }
 
   .steps {
@@ -69,17 +76,26 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
   .step-top {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 12px;
   }
 
-  .num {
+  .mark {
+    display: flex;
     color: var(--blue);
   }
 
   .time {
-    font-size: 14px;
-    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--blue-50);
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
   }
 
   h3 {
@@ -90,10 +106,9 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   .text {
-    margin-top: 12px;
-    font-size: 15px;
+    margin: 12px 0 20px;
     line-height: 1.6;
-    color: var(--muted);
+    color: var(--ink-3);
   }
 
   /* margin-top:auto lines the outcomes up across the four columns */
@@ -102,7 +117,8 @@ const number = (i: number) => String(i + 1).padStart(2, '0');
     align-items: center;
     gap: 8px;
     margin-top: auto;
-    padding-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
     font-size: 15px;
     font-weight: 500;
     color: var(--blue);

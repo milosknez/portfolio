@@ -1,5 +1,6 @@
 ---
-// Site navigation. It sits on top of the blue hero, so it has no background of its own.
+// Site navigation. At the top of a page it sits on the hero with no background.
+// Further down it hides, and comes back as a white bar when the visitor scrolls up.
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import { site, nav } from '../data/site';
@@ -7,12 +8,14 @@ import { site, nav } from '../data/site';
 interface Props {
   /** Prefix for section links. Use "/" on pages other than the homepage. */
   base?: string;
+  /** "blue" when the page starts with the blue hero, "light" when it starts white. */
+  tone?: 'blue' | 'light';
 }
 
-const { base = '' } = Astro.props;
+const { base = '', tone = 'blue' } = Astro.props;
 ---
 
-<header class="site-header">
+<header class:list={['site-header', `tone-${tone}`]} data-header>
   <div class="wrap">
     <div class="nav">
       <a class="logo" href={base || '#top'}>
@@ -23,11 +26,8 @@ const { base = '' } = Astro.props;
         {nav.map((link) => <a href={base + link.href}>{link.label}</a>)}
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-ghost nav-cv" href={site.cvUrl} target="_blank" rel="noopener">
-          Download CV <Icon name="down" />
-        </a>
-        <a class="btn btn-white" href={`${base}#contact`}>Book a call</a>
-        <button class="btn btn-ghost menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+        <a class="btn nav-book" href={`${base}#contact`}>Book a call</a>
+        <button class="btn nav-ghost menu-btn" type="button" aria-expanded="false" aria-controls="menu">
           Menu
         </button>
       </div>
@@ -41,6 +41,7 @@ const { base = '' } = Astro.props;
 </header>
 
 <script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
   const button = document.querySelector<HTMLButtonElement>('.menu-btn');
   const menu = document.getElementById('menu');
 
@@ -73,15 +74,103 @@ const { base = '' } = Astro.props;
       if (event.matches) setOpen(false);
     });
   }
+
+  // Past the first screen the header becomes a fixed bar that stays out of the way
+  // while the visitor scrolls down and slides in as soon as they scroll up.
+  if (header) {
+    const START = 560; // px scrolled before the bar takes over
+    const STEP = 6; // ignore smaller movements, so it does not flicker
+    let last = Math.max(0, window.scrollY);
+    let fixed = false;
+    let queued = false;
+
+    const update = () => {
+      queued = false;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - last;
+
+      if (!fixed && y > START) {
+        fixed = true;
+        header.classList.add('is-fixed');
+        // one frame later, so the bar does not slide across the screen as it switches
+        requestAnimationFrame(() => header.classList.add('is-ready'));
+      } else if (fixed && y <= 4) {
+        fixed = false;
+        header.classList.remove('is-fixed', 'is-ready', 'is-shown');
+      } else if (fixed && Math.abs(delta) > STEP) {
+        if (delta < 0) header.classList.add('is-shown');
+        else if (!menu || menu.hidden) header.classList.remove('is-shown');
+      }
+
+      if (Math.abs(delta) > STEP || y <= 4) last = y;
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+  }
 </script>
 
 <style>
   .site-header {
     --focus: var(--white);
+    --logo: var(--white);
+    --book-bg: var(--white);
+    --book-fg: var(--ink);
+    --book-bg-hover: var(--blue-100);
+    --book-fg-hover: var(--ink);
+    --ghost-line: rgba(255, 255, 255, 0.3);
+    --ghost-bg: rgba(255, 255, 255, 0.1);
+    --ghost-bg-hover: rgba(255, 255, 255, 0.2);
     position: absolute;
     inset: 0 0 auto;
-    z-index: 10;
+    z-index: 20;
     color: var(--white);
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+
+  /* dark text and a blue button: on white pages, and for the bar on every page */
+  .site-header.tone-light,
+  .site-header.is-fixed {
+    --focus: var(--ink);
+    --logo: var(--blue);
+    --book-bg: var(--blue);
+    --book-fg: var(--white);
+    --book-bg-hover: var(--ink);
+    --book-fg-hover: var(--white);
+    --ghost-line: rgba(15, 15, 15, 0.24);
+    --ghost-bg: transparent;
+    --ghost-bg-hover: rgba(15, 15, 15, 0.06);
+    color: var(--ink);
+  }
+
+  .site-header.is-fixed {
+    position: fixed;
+    background: var(--white);
+    box-shadow: 0 1px 0 var(--line);
+    transform: translateY(-101%);
+    transition: none;
+  }
+
+  .site-header.is-fixed.is-ready {
+    transition:
+      transform 0.45s var(--settle),
+      background-color 0.25s,
+      color 0.25s;
+  }
+
+  .site-header.is-fixed.is-shown,
+  .site-header.is-fixed:focus-within {
+    transform: none;
   }
 
   .site-header > .wrap {
@@ -94,6 +183,11 @@ const { base = '' } = Astro.props;
     align-items: center;
     gap: 24px;
     padding-top: 32px;
+    transition: padding 0.25s;
+  }
+
+  .is-fixed .nav {
+    padding-block: 10px;
   }
 
   .logo {
@@ -101,6 +195,7 @@ const { base = '' } = Astro.props;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    color: var(--logo);
     text-decoration: none;
   }
 
@@ -127,7 +222,9 @@ const { base = '' } = Astro.props;
 
   .nav-links a,
   .logo {
-    transition: opacity 0.25s;
+    transition:
+      opacity 0.25s,
+      color 0.25s;
   }
 
   .nav-actions {
@@ -136,8 +233,15 @@ const { base = '' } = Astro.props;
     gap: 10px;
   }
 
-  .nav-cv {
-    font-weight: 500;
+  .nav-book {
+    background: var(--book-bg);
+    color: var(--book-fg);
+  }
+
+  .nav-ghost {
+    border-color: var(--ghost-line);
+    background: var(--ghost-bg);
+    color: inherit;
   }
 
   .menu-btn {
@@ -158,7 +262,9 @@ const { base = '' } = Astro.props;
     border-radius: 20px;
     background: var(--white);
     color: var(--ink);
-    box-shadow: 0 24px 48px -24px rgba(15, 20, 80, 0.45);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 24px 48px -24px rgba(15, 20, 80, 0.45);
   }
 
   .menu[hidden] {
@@ -185,6 +291,15 @@ const { base = '' } = Astro.props;
     .logo:hover {
       opacity: 0.75;
     }
+
+    .nav-book:hover {
+      background: var(--book-bg-hover);
+      color: var(--book-fg-hover);
+    }
+
+    .nav-ghost:hover {
+      background: var(--ghost-bg-hover);
+    }
   }
 
   @media (max-width: 860px) {
@@ -193,8 +308,7 @@ const { base = '' } = Astro.props;
       padding-top: 20px;
     }
 
-    .nav-links,
-    .nav-cv {
+    .nav-links {
       display: none;
     }
 

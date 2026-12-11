@@ -5,3 +5,7 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+/locked/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
