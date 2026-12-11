@@ -13,7 +13,7 @@ export const site = {
   title: 'Miloš Knežević · Senior Webflow Developer for Fintech, Investment & SaaS',
   description:
     'Webflow developer for teams whose site has a job to do. I build the site and the automations behind it: onboarding, payments, member areas and CRM syncs.',
-  email: 'knez.milos3@gmail.com',
+  email: 'hello@milosknezevic.dev',
   calLink: 'milos-knezevic-glhptz/15min',
   calUrl: 'https://cal.com/milos-knezevic-glhptz/15min',
   // The PDF sits in public/. Replace that file to update the CV.
